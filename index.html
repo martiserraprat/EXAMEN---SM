@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qüestionari Sistemes Multimèdia</title>
+<style>
+:root {
+  /* Tipografia i colors base */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-body-bg: #f1f5f9;
+  
+  /* Fons */
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f8fafc;
+  --color-background-info: #e0f2fe;
+  --color-background-success: #f0fdf4;
+  --color-background-danger: #fef2f2;
+  
+  /* Vores */
+  --color-border-secondary: #cbd5e1;
+  --color-border-tertiary: #e2e8f0;
+  --color-border-success: #bbf7d0;
+  --color-border-danger: #fecaca;
+  
+  /* Text */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-info: #0369a1;
+  --color-text-success: #15803d;
+  --color-text-danger: #b91c1c;
+  
+  /* Botons i accents */
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
+  
+  /* Mides */
+  --border-radius-md: 10px;
+  --border-radius-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { 
+  font-family: var(--font-sans); 
+  background-color: var(--color-body-bg);
+  color: var(--color-text-primary);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+#quiz-wrap { 
+  background: var(--color-background-primary);
+  padding: 2.5rem; 
+  max-width: 700px; 
+  width: 100%;
+  margin: 0 auto; 
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+#progress-bar-bg { 
+  height: 6px; 
+  background: var(--color-border-tertiary); 
+  border-radius: 3px; 
+  margin-bottom: 1.5rem; 
+  overflow: hidden;
+}
+
+#progress-bar { 
+  height: 100%; 
+  background: var(--color-accent); 
+  border-radius: 3px; 
+  transition: width 0.4s ease; 
+}
+
+#meta { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 1rem; 
+}
+
+#q-counter { 
+  font-size: 14px; 
+  font-weight: 600;
+  color: var(--color-text-secondary); 
+}
+
+#score-pill { 
+  font-size: 14px; 
+  font-weight: 600; 
+  background: var(--color-background-secondary); 
+  border: 1px solid var(--color-border-tertiary); 
+  border-radius: 20px; 
+  padding: 4px 14px; 
+  color: var(--color-text-primary); 
+}
+
+#topic-badge { 
+  font-size: 12px; 
+  font-weight: 600; 
+  background: var(--color-background-info); 
+  color: var(--color-text-info); 
+  border-radius: var(--border-radius-md); 
+  padding: 4px 12px; 
+  margin-bottom: 16px; 
+  display: inline-block; 
+}
+
+#question-text { 
+  font-size: 20px; 
+  font-weight: 600; 
+  color: var(--color-text-primary); 
+  line-height: 1.4; 
+  margin-bottom: 1.5rem; 
+}
+
+.opt { 
+  display: flex; 
+  align-items: center; 
+  gap: 14px; 
+  padding: 16px; 
+  border: 2px solid var(--color-border-tertiary); 
+  border-radius: var(--border-radius-md); 
+  margin-bottom: 10px; 
+  cursor: pointer; 
+  transition: all 0.2s ease; 
+  background: var(--color-background-primary); 
+}
+
+.opt:hover:not(.locked) { 
+  background: var(--color-background-secondary); 
+  border-color: var(--color-border-secondary); 
+}
+
+.opt-letter { 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px; 
+  font-weight: 700; 
+  color: var(--color-text-secondary); 
+  background: var(--color-background-secondary);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.opt-text { 
+  font-size: 16px; 
+  color: var(--color-text-primary); 
+  line-height: 1.4; 
+}
+
+.opt.correct { 
+  background: var(--color-background-success); 
+  border-color: var(--color-border-success); 
+}
+
+.opt.correct .opt-letter { 
+  background: #d1fae5;
+  color: var(--color-text-success); 
+}
+
+.opt.wrong { 
+  background: var(--color-background-danger); 
+  border-color: var(--color-border-danger); 
+}
+
+.opt.wrong .opt-letter { 
+  background: #fee2e2;
+  color: var(--color-text-danger); 
+}
+
+.opt.locked { cursor: default; }
+
+#feedback { 
+  margin-top: 1.5rem; 
+  padding: 16px; 
+  border-radius: var(--border-radius-md); 
+  font-size: 15px; 
+  line-height: 1.5; 
+  display: none; 
+}
+
+#feedback.ok { 
+  background: var(--color-background-success); 
+  color: var(--color-text-success); 
+  border: 1px solid var(--color-border-success); 
+}
+
+#feedback.ko { 
+  background: var(--color-background-danger); 
+  color: var(--color-text-danger); 
+  border: 1px solid var(--color-border-danger); 
+}
+
+#feedback strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+#next-btn { 
+  margin-top: 1.5rem; 
+  padding: 12px 24px; 
+  font-size: 16px; 
+  font-weight: 600; 
+  border: none; 
+  border-radius: var(--border-radius-md); 
+  background: var(--color-accent); 
+  color: white; 
+  cursor: pointer; 
+  display: none; 
+  width: 100%;
+  transition: background 0.2s;
+}
+
+#next-btn:hover { background: var(--color-accent-hover); }
+
+#results { display: none; text-align: center; padding: 1rem 0; }
+#results h2 { font-size: 28px; font-weight: 700; margin-bottom: 0.5rem; color: var(--color-text-primary); }
+#results p { font-size: 16px; color: var(--color-text-secondary); margin-bottom: 2rem; }
+
+#result-grid { 
+  display: grid; 
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 16px; 
+  margin-bottom: 2rem; 
+}
+
+.res-card { 
+  background: var(--color-background-secondary); 
+  border: 1px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md); 
+  padding: 1.5rem 1rem; 
+}
+
+.res-card .rc-num { font-size: 32px; font-weight: 700; color: var(--color-text-primary); }
+.res-card .rc-lbl { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px;}
+
+#restart-btn { 
+  padding: 14px 32px; 
+  font-size: 16px; 
+  font-weight: 600;
+  border: none; 
+  border-radius: var(--border-radius-md); 
+  background: var(--color-accent); 
+  color: white; 
+  cursor: pointer; 
+  transition: background 0.2s;
+}
+
+#restart-btn:hover { background: var(--color-accent-hover); }
+
+@media (max-width: 600px) {
+  #quiz-wrap { padding: 1.5rem; }
+  #result-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="quiz-wrap">
+  <h2 class="sr-only" style="display:none;">Qüestionari interactiu de Sistemes Multimèdia — UAB</h2>
+  <div id="progress-bar-bg"><div id="progress-bar" style="width:0%"></div></div>
+  <div id="meta">
+    <span id="q-counter">Pregunta 1 / 40</span>
+    <span id="score-pill">0 / 0</span>
+  </div>
+  <div id="topic-badge">Tema 1</div>
+  <div id="question-text"></div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <button id="next-btn">Següent →</button>
+
+  <div id="results">
+    <h2 id="res-title"></h2>
+    <p id="res-sub"></p>
+    <div id="result-grid">
+      <div class="res-card"><div class="rc-num" id="rc-score"></div><div class="rc-lbl">Correctes</div></div>
+      <div class="res-card"><div class="rc-num" id="rc-pct"></div><div class="rc-lbl">Nota</div></div>
+      <div class="res-card"><div class="rc-num" id="rc-wrong"></div><div class="rc-lbl">Errors</div></div>
+    </div>
+    <button id="restart-btn">Tornar a intentar-ho</button>
+  </div>
+</div>
+
+<script>
+const Q = [
+  {t:"Tema 1 – SVH", q:"Des del punt de vista de la percepció humana, els éssers humans som:", opts:["Més sensibles a detalls en la crominància","Més sensibles a detalls en la luminància","Igualment sensibles a luminància i crominància","Cap de les anteriors"], ans:1, exp:"Els humans som molt més sensibles al detall de luminància (luma Y') que al de crominància. Això justifica el submostreig de croma (4:2:0)."},
+  {t:"Tema 1 – SVH", q:"L'efecte memòria de l'ull humà implica que:", opts:["L'ull triga 50 ms en percebre la desaparició d'una imatge","L'ull triga 25 ms en percebre la desaparició d'una imatge","L'ull triga 100 ms en percebre la desaparició d'una imatge","L'ull no detecta mai la desaparició d'una imatge"], ans:0, exp:"L'efecte memòria és de 50 ms. Això és la base del sistema entrellaçat per reduir el parpelleig."},
+  {t:"Tema 1 – SVH", q:"Els llindars perceptuals visuals humans:", opts:["Són iguals per a tothom","Depenen únicament dels dispositius de visualització","No són iguals per a tothom i depenen de les condicions de lluminositat","Cap de les anteriors"], ans:2, exp:"Els llindars visuals varien entre persones i depenen de les condicions de lluminositat. La resposta 'd) Cap de les anteriors' és un distractor comú."},
+  {t:"Tema 2 – JPEG", q:"El format JPEG estàndard (lossy) fa servir:", opts:["Fractal compression","Fast Fourier Transform (FFT)","Discrete Cosine Transform (DCT)","Wavelet compression"], ans:2, exp:"JPEG usa DCT (Discrete Cosine Transform) sobre blocs 8x8. No usa FFT, Wavelet ni Fractal."},
+  {t:"Tema 2 – JPEG", q:"En un codificador JPEG-lossy, la part de pèrdua (lossy) es troba:", opts:["Al mòdul de la DCT","Al mòdul de quantització","Al mòdul de codificació d'entropia (Huffman)","Al mòdul de mapeig símbol a codi (VLC)"], ans:1, exp:"La ÚNICA font de pèrdua és la quantització (divisió i arrodoniment). DCT, Huffman i VLC no introdueixen pèrdua."},
+  {t:"Tema 2 – JPEG", q:"El coeficient DC de la DCT [0,0] representa:", opts:["El canvi de textura al bloc","El valor mitjà del bloc 8x8","El coeficient de màxima freqüència","El coeficient de crominància del bloc"], ans:1, exp:"El coeficient DC [0,0] mesura el valor mitjà (DC = Direct Current, en analogia electrònica) del bloc 8x8. S'anomena coeficient DC."},
+  {t:"Tema 2 – JPEG", q:"Els coeficients AC de la DCT codifiquen:", opts:["El valor mitjà del bloc","El canvi a nivell de textura al bloc","La crominància del bloc","Els vectors de moviment"], ans:1, exp:"Els 63 coeficients AC (tots menys el DC) codifiquen les variacions/textura del bloc. S'ordenen en zig-zag de baixa a alta freqüència."},
+  {t:"Tema 2 – JPEG", q:"El coeficient DC es codifica de manera:", opts:["Independent per a cada bloc","Diferencial respecte al DC del bloc anterior","En zig-zag igual que els AC","Aritmètica sempre"], ans:1, exp:"Per l'alta correlació entre blocs adjacents, el DC es codifica com a diferència DIFF = DC_i - DC_{i-1}. Estalvia bits."},
+  {t:"Tema 2 – JPEG", q:"Al codificador d'entropia (Huffman):", opts:["Símbols més freqüents → més bits","Símbols menys freqüents → menys bits","Símbols més freqüents → menys bits","Tots els símbols → el mateix nombre de bits"], ans:2, exp:"Huffman assigna codis curts als símbols freqüents i codis llargs als poc freqüents. Sense pèrdua."},
+  {t:"Tema 2 – JPEG", q:"La codificació aritmètica respecte a Huffman:", opts:["Dóna menys compressió però és més ràpida","Dóna un 5-10% millor compressió però amb major cost computacional","Introdueix pèrdua mentre que Huffman no","No és permesa per l'estàndard JPEG"], ans:1, exp:"L'aritmètica dóna 5-10% millor compressió, s'adapta a l'estadística mentre codifica, però costa més computacionalment."},
+  {t:"Tema 2 – JPEG", q:"L'estratègia 'Runs-of-zeros' (ZRL) en la codificació VLC:", opts:["Codifica cada zero amb el mínim de bits","Codifica cadenes de zeros amb un únic símbol","Elimina tots els zeros de la imatge","No forma part de l'estàndard JPEG"], ans:1, exp:"Runs-of-zeros permet representar una seqüència de coeficients AC=0 amb un sol símbol (Run-Length). Molt eficient perquè molts AC queden a zero."},
+  {t:"Tema 2 – JPEG", q:"Al JPEG és possible controlar el nivell de quantització?", opts:["No, les taules de quantització no són modificables","Sí, amb un factor d'escala que modifica els coeficients de quantització","Sí, però només si s'usa codificació aritmètica","No, l'usuari no pot modificar res"], ans:1, exp:"El paràmetre Q permet aplicar un factor d'escala a la taula de quantització. A major Q, més compressió i menys qualitat."},
+  {t:"Tema 2 – JPEG", q:"El mode de codificació progressiu de JPEG:", opts:["Comença pels coeficients de més detall i progressivament en afegeix de menys","Comença pels coeficients de menys detall i progressivament en afegeix de més","Carrega a nivell de bloc cada coeficient AC","És idèntic al mode seqüencial però en ordre invers"], ans:1, exp:"El mode progressiu carrega primers els coeficients de baixa freqüència (menys detall) i en passades successives afegeix els d'alta freqüència (més detall)."},
+  {t:"Tema 2 – JPEG", q:"El mode jeràrquic de JPEG:", opts:["Codifica totes les resolucions de manera diferencial","La resolució més baixa és codificada seqüencialment; les més altes de manera diferencial","La resolució més alta és codificada seqüencialment; les més baixes de manera diferencial","No suporta múltiples resolucions"], ans:1, exp:"En el mode jeràrquic la resolució més baixa es pot codificar seqüencialment o progressivament; les resolucions superiors es codifiquen com a diferència respecte a la interpolació de la resolució anterior."},
+  {t:"Tema 2 – JPEG", q:"El baseline d'un estàndard de codificació d'imatge o vídeo és:", opts:["Un conjunt opcional de normes per al decoder","Un conjunt obligatori de normes que ha de complir cada encoder i decoder","Un conjunt obligatori només per als encoders","Una implementació de referència no obligatòria"], ans:1, exp:"El baseline és el subconjunt mínim OBLIGATORI que qualsevol encoder i decoder han de complir per ser compatibles."},
+  {t:"Tema 2 – JPEG", q:"JPEG-Lossless implementa la compressió fent servir:", opts:["DCT sobre blocs 8x8","FFT sobre tota la imatge","Predicció basada en els veïns del píxel i codificació de l'error","Wavelet sobre regions d'interès"], ans:2, exp:"JPEG-lossless usa predicció dels veïns A, B, C per estimar el valor del píxel X i codifica l'error. NO usa DCT."},
+  {t:"Tema 2 – JPEG", q:"L'estàndard JPEG-lossy pertany al conjunt:", opts:["ISO 10918-1,2,3","ISO 10924-1,2,3","ISO 10936-1,2,3","Cap dels anteriors"], ans:0, exp:"JPEG lossy forma part de la família d'estàndards ISO 10918."},
+  {t:"Tema 2 – GIF/PNG", q:"El format GIF utilitza l'algorisme de compressió:", opts:["DCT","LZW (Lempel-Ziv-Welch)","DEFLATE","Huffman pur"], ans:1, exp:"GIF usa LZW, un algorisme de diccionari. PNG usa DEFLATE. JPEG usa DCT + Huffman."},
+  {t:"Tema 2 – GIF/PNG", q:"El format PNG a diferència de JPEG:", opts:["Té pèrdua però suporta transparència","No té pèrdua i suporta transparència","Té pèrdua i no suporta transparència","No té pèrdua però no suporta transparència"], ans:1, exp:"PNG és lossless (sense pèrdua) i suporta transparència (canal alfa). JPEG és lossy i no suporta transparència."},
+  {t:"Tema 3 – YCbCr", q:"En el format de submostreig de croma 4:2:0, Cb i Cr estan:", opts:["Submostresos un factor 2 verticalment","Submostresos un factor 2 horitzontalment","Submostresos un factor 2 horitzontalment i verticalment","Sense submostreig"], ans:2, exp:"4:2:0 = submostreig factor 2 HORITZONTAL i factor 2 VERTICAL. És el format de JPEG/JFIF, MPEG-1 i MPEG-2 per consum."},
+  {t:"Tema 3 – YCbCr", q:"El format de submostreig 4:2:2 s'usa en:", opts:["Consum domèstic (DVD, BluRay)","Vídeo digital d'estudi (Rec. 601)","Videoconferència sobre ISDN","Arxius JPEG d'alta qualitat"], ans:1, exp:"4:2:2 (submostreig x2 horitzontal, sense vertical) s'usa en producció i estudi de televisió digital (Rec. 601). 4:2:0 és per consum."},
+  {t:"Tema 3 – YCbCr", q:"La diferència entre YCbCr i YUV és que:", opts:["YCbCr és per analògic i YUV per digital","YUV és per analògic i YCbCr per digital","Són exactament el mateix espai de color","YCbCr no deriva del RGB"], ans:1, exp:"YCbCr és la versió digital de YUV. YPbPr és la versió analògica. YUV té diferent escala de Umax i Vmax."},
+  {t:"Tema 4 – Àudio", q:"El Teorema de Nyquist estableix que la freqüència de mostreig ha de ser:", opts:["Igual a la freqüència màxima del senyal","Almenys la meitat de la freqüència màxima","Almenys el doble de la freqüència màxima","El triple de la freqüència mínima"], ans:2, exp:"Nyquist: fs ≥ 2·fmax. Per àudio CD (fmax=20kHz) → fs=44.1kHz. Si no es compleix, hi ha aliasing (pèrdua d'informació)."},
+  {t:"Tema 4 – Àudio", q:"L'algorisme MP3 utilitza:", opts:["Wavelet per codificar les freqüències","La Transformada de Fourier per passar del domini temporal al freqüencial","DCT sobre blocs de mostres d'àudio","Predicció lineal (LPC)"], ans:1, exp:"MP3 usa la Transformada de Fourier (FFT de 1024 punts + MDCT) per analitzar les freqüències i aplicar el model psicoacústic."},
+  {t:"Tema 4 – Àudio", q:"SHAZAM identifica cançons creant:", opts:["Un vector de característiques MFCC","Un espectrograma 3D i cercant punts d'interès màxims (constel·lació)","Una petjada DCT de l'àudio","Un hash MD5 de les mostres PCM"], ans:1, exp:"SHAZAM crea un espectrograma (freqüència vs temps vs amplitud), detecta pics màxims locals formant una constel·lació, i la compara amb una BD."},
+  {t:"Tema 5 – Vídeo", q:"El sistema PAL emet amb:", opts:["525 línies, 60Hz, 15.734kHz","625 línies, 50Hz, 15.625kHz","625 línies, 60Hz, 15.734kHz","525 línies, 50Hz, 15.625kHz"], ans:1, exp:"PAL: 625 línies, Fv=50Hz, Fh=312.5×50=15.625kHz. NTSC: 525 línies, Fv=60Hz, Fh=262.5×60≈15.734kHz."},
+  {t:"Tema 5 – Vídeo", q:"L'escombrat entrellaçat en TV s'introdueix per:", opts:["Augmentar la resolució vertical","Reduir el parpelleig sense doblar l'amplada de banda","Augmentar el nombre de línies per segon","Compatibilitat amb el sistema NTSC"], ans:1, exp:"L'entrellaçat envia 2 camps per frame (línies parells + senars). Duplica la freqüència de refresc apparent sense doblar l'amplada de banda."},
+  {t:"Tema 5 – Vídeo", q:"La norma CCIR 601 estableix una freqüència de mostreig de:", opts:["8 MHz per a PAL i 6 MHz per a NTSC","13.5 MHz per a PAL i NTSC","44.1 kHz","4.33 MHz"], ans:1, exp:"Fs=13.5MHz = 858×fh(NTSC) = 864×fh(PAL). Mateixa freqüència per als dos sistemes, garantint el mateix nombre de píxels útils."},
+  {t:"Tema 5 – Vídeo", q:"El format SIF (Source Intermediate Format) s'usa en:", opts:["MPEG-2 i DVD","MPEG-1 i VCD","HDTV","Videoconferència sobre ISDN (QCIF)"], ans:1, exp:"SIF (380×240-288, 4:2:0, 25/30Hz) és el format natiu de MPEG-1 i VCD. La seva qualitat és equivalent a VHS."},
+  {t:"Tema 6 – Compressió vídeo", q:"La compensació de moviment en MPEG-1 es realitza:", opts:["A partir de blocs 8x8 de luminància i crominància","A partir de blocs 16x16 dels errors de predicció","A partir de blocs 8x8 dels valors del codificador d'entropia","A partir de blocs 16x16 de la DCT"], ans:1, exp:"En MPEG-1, el block matching es fa sobre macroblocs 16x16 píxels. S'estima el vector de moviment i es codifica l'error de predicció."},
+  {t:"Tema 6 – Compressió vídeo", q:"Els frames I d'un GOP:", opts:["Tenen màxima compressió i propaguen errors","Tenen mínima compressió i NO propaguen errors","Tenen màxima compressió i NO propaguen errors","Tenen mínima compressió i propaguen errors"], ans:1, exp:"I = Intra. Comprimits com JPEG (DCT+Q), sense referència a altres frames. Compressió mínima però màxima robustesa. Punts d'accés aleatori."},
+  {t:"Tema 6 – Compressió vídeo", q:"Els frames B d'un GOP:", opts:["Referencien l'últim frame I o P anterior","Referencien frames I/P anteriors i futurs. Màxima compressió. NO propaguen errors","Referencien el frame futur únicament","Propaguen errors com els frames P"], ans:1, exp:"B=Bidireccional. Referencien I/P anterior i I/P futur. Màxima compressió. Com NO s'usen mai com a referència, no propaguen errors."},
+  {t:"Tema 6 – Compressió vídeo", q:"Els frames P d'un GOP referencien:", opts:["L'últim frame I o P anterior","L'últim frame I únicament","Frames I/P anteriors i futurs","L'últim frame B"], ans:0, exp:"P=Predictiu. Referència = últim frame ancoratge (I o P) anterior. Més compressió que I, menys que B. Sí propaguen errors."},
+  {t:"Tema 6 – Compressió vídeo", q:"La presència de slices en MPEG-1 permet:", opts:["Augmentar el nivell de compressió","L'augment del sincronisme a partir de paraules clau clares (clear code words)","La reducció de la redundància espacial","Codificar els macroblocs de manera bidireccional"], ans:1, exp:"Les slices contenen codis d'inici (sync words) que permeten al decoder resincronitzar-se en cas d'errors de transmissió."},
+  {t:"Tema 6 – Compressió vídeo", q:"L'estàndard DVD implementa la tecnologia:", opts:["MPEG-1","MPEG-2","MPEG-4","CCIR-601"], ans:1, exp:"DVD usa MPEG-2 (Main Profile, Main Level). MPEG-1 s'usa per VCD. MPEG-4 per formats posteriors com Blu-ray parcial."},
+  {t:"Tema 7 – MPEG-1/2", q:"MPEG-1 es basa en un estàndard de compressió previ que és:", opts:["MPEG-0","H.261","MJPEG","Cap dels anteriors"], ans:1, exp:"MPEG-1 va derivar de H.261 (ITU, 1990), adoptat per a videoconferència. Comparteix DCT 8x8, zig-zag i Huffman. Afegeix frames B."},
+  {t:"Tema 7 – MPEG-1/2", q:"La Part IV dels estàndards MPEG-1 i MPEG-2 defineix:", opts:["Un software de prova que serveix com a referència","El conjunt de proves que haurà de passar un còdec (conformance testing)","La sintaxi del bitstream","Una implementació de l'encoder de referència"], ans:1, exp:"Part IV = Conformance Testing (conjunt de proves per verificar que un còdec és compatible). Part V = Software de simulació de referència."},
+  {t:"Tema 7 – MPEG-1/2", q:"La codificació MPEG-2 permet predicció basada en compensació de moviment:", opts:["Però només a nivell de marc (frame)","Però només a nivell de camp (field)","A nivell de frame i de camp (field) indistintament","No té compensació de moviment definida"], ans:2, exp:"MPEG-2 permet que l'usuari/codificador triï entre compensació a nivell de frame o de camp (field), a diferència de MPEG-1 que és sempre a nivell de frame."},
+  {t:"Tema 7 – MPEG-1/2", q:"L'escalabilitat espacial de MPEG-2 (spatial scalability):", opts:["No està prevista en MPEG-2","Permet que usuaris amb diferents resolucions accedeixin a la informació","Permet que usuaris amb diferents frame rates accedeixin a la informació","És accessible des de tots els perfils"], ans:1, exp:"Spatial scalability = resolucions variables. SNR scalability = qualitats variables. Temporal scalability = frame rates variables."},
+  {t:"Tema 7 – MPEG-1/2", q:"En la codificació de coeficients DCT en vídeo progressiu vs entrellaçat:", opts:["Fan servir els mateixos ordres de mostreig","No fan servir els mateixos ordres de mostreig (l'entrellaçat augmenta contingut freqüencial vertical)","Fan servir els mateixos ordres però taules de quantització diferents","L'entrellaçat no usa DCT"], ans:1, exp:"El vídeo entrellaçat té discontinuïtats verticals entre camps que augmenten les freqüències verticals → s'usa un patró de scan alternat (no zig-zag pur) per a l'entrellaçat."},
+  {t:"Tema 7 – MPEG-1/2", q:"Un descodificador MPEG-2 pot descodificar:", opts:["Únicament bitstreams MPEG-2","Bitstreams MPEG-1 i MPEG-2","Bitstreams MPEG-1, MPEG-2 i MPEG-4","Únicament el seu perfil específic"], ans:1, exp:"Els decoders MPEG-2 poden descodificar MPEG-1 (compatibilitat cap enrere). Si s'usa codificació escalable, la capa base MPEG-2 la pot descodificar un decoder MPEG-1."}
+];
+
+let order = [], cur = 0, correct = 0, total = 0, answered = false;
+
+function shuffle(a) { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function init() {
+  order = shuffle([...Array(Q.length).keys()]);
+  cur = 0; correct = 0; total = 0; answered = false;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('progress-bar-bg').style.display = 'block';
+  document.getElementById('meta').style.display = 'flex';
+  document.getElementById('topic-badge').style.display = 'inline-block';
+  document.getElementById('question-text').style.display = 'block';
+  document.getElementById('options').style.display = 'block';
+  showQ();
+}
+
+function showQ() {
+  answered = false;
+  const q = Q[order[cur]];
+  const total_q = Q.length;
+  document.getElementById('progress-bar').style.width = (cur / total_q * 100) + '%';
+  document.getElementById('q-counter').textContent = 'Pregunta ' + (cur+1) + ' de ' + total_q;
+  document.getElementById('score-pill').textContent = 'Punts: ' + correct;
+  document.getElementById('topic-badge').textContent = q.t;
+  document.getElementById('question-text').textContent = q.q;
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  shuffle([...Array(q.opts.length).keys()]).forEach((origIdx, pos) => {
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.dataset.orig = origIdx;
+    d.innerHTML = '<span class="opt-letter">' + letters[pos] + '</span><span class="opt-text">' + q.opts[origIdx] + '</span>';
+    d.addEventListener('click', () => pick(d, origIdx, q));
+    opts.appendChild(d);
+  });
+}
+
+function pick(el, chosen, q) {
+  if(answered) return;
+  answered = true; total++;
+  const all = document.querySelectorAll('.opt');
+  all.forEach(o => { o.classList.add('locked'); });
+  const fb = document.getElementById('feedback');
+  if(parseInt(el.dataset.orig) === q.ans) {
+    correct++;
+    el.classList.add('correct');
+    fb.className = 'ok';
+    fb.innerHTML = '<strong>✅ Correcte!</strong> ' + q.exp;
+  } else {
+    el.classList.add('wrong');
+    all.forEach(o => { if(parseInt(o.dataset.orig) === q.ans) o.classList.add('correct'); });
+    fb.className = 'ko';
+    fb.innerHTML = '<strong>❌ Incorrecte.</strong> ' + q.exp;
+  }
+  fb.style.display = 'block';
+  document.getElementById('score-pill').textContent = 'Punts: ' + correct;
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = cur < Q.length-1 ? 'Següent Pregunta →' : 'Veure Resultats Finals';
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  cur++;
+  if(cur >= Q.length) { showResults(); return; }
+  showQ();
+});
+
+document.getElementById('restart-btn').addEventListener('click', init);
+
+function showResults() {
+  document.getElementById('progress-bar-bg').style.display = 'none';
+  document.getElementById('meta').style.display = 'none';
+  document.getElementById('topic-badge').style.display = 'none';
+  document.getElementById('question-text').style.display = 'none';
+  document.getElementById('options').style.display = 'none';
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const pct = Math.round(correct/Q.length*100);
+  let msg = pct >= 80 ? 'Excel·lent treball!' : pct >= 50 ? 'Gens malament, continua així!' : 'Una mica just, repassa els apunts i torna-ho a intentar.';
+  document.getElementById('res-title').textContent = pct + '% — ' + msg;
+  document.getElementById('res-sub').textContent = 'Has completat les ' + Q.length + ' preguntes del qüestionari.';
+  document.getElementById('rc-score').textContent = correct;
+  document.getElementById('rc-pct').textContent = pct + '%';
+  document.getElementById('rc-wrong').textContent = Q.length - correct;
+  document.getElementById('results').style.display = 'block';
+}
+
+init();
+</script>
+</body>
+</html>
